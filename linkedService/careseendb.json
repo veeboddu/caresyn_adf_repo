@@ -1,0 +1,19 @@
+{
+	"name": "careseendb",
+	"properties": {
+		"annotations": [],
+		"type": "AzureDatabricks",
+		"typeProperties": {
+			"domain": "https://adb-7405609361346941.1.azuredatabricks.net",
+			"accessToken": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "ls_keyvault",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "adbtoken"
+			},
+			"existingClusterId": "1224-101341-l2ao9u3f"
+		}
+	}
+}
