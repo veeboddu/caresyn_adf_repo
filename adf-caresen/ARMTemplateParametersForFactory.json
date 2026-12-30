@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "adf-caresen"
+		},
+		"LS_PostgreSql1_properties_typeProperties_server": {
+			"value": "ep-floral-butterfly-binznumb-pooler.c-5.ap-southeast-1.aws.neon.tech"
+		},
+		"LS_PostgreSql1_properties_typeProperties_database": {
+			"value": "neondb"
+		},
+		"LS_PostgreSql1_properties_typeProperties_username": {
+			"value": "neondb_owner"
+		},
+		"Ls_AzureSqlDatabase1_properties_typeProperties_server": {
+			"value": "careseenserver.database.windows.net"
+		},
+		"Ls_AzureSqlDatabase1_properties_typeProperties_database": {
+			"value": "sqldbcareseen"
+		},
+		"Ls_AzureSqlDatabase1_properties_typeProperties_userName": {
+			"value": "veeboddu"
+		},
+		"careseendb_properties_typeProperties_existingClusterId": {
+			"value": "1224-101341-l2ao9u3f"
+		},
+		"ls_adls_properties_typeProperties_url": {
+			"value": "https://caresenproject.dfs.core.windows.net/"
+		},
+		"ls_keyvault_properties_typeProperties_baseUrl": {
+			"value": "https://careseenkeyvault.vault.azure.net/"
+		}
+	}
+}
