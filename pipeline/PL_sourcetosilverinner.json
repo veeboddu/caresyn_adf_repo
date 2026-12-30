@@ -308,7 +308,7 @@
 							"typeProperties": {
 								"variableName": "watermarkvalue",
 								"value": {
-									"value": "@activity('readwatermark').output.firstRow.watermarkvalue",
+									"value": "@activity('readwatermark').output.firstRow.watermark_value",
 									"type": "Expression"
 								}
 							}
@@ -355,7 +355,7 @@
 									{
 										"type": "Query",
 										"text": {
-											"value": "@update ctrl.water_mark\nset watermark_value=SYSUTCDATETIME()\nwhere table_id=@{pipeline().parameters.table_id};",
+											"value": "@concat(\n'UPDATE ctrl.water_mark SET watermark_value = SYSUTCDATETIME() WHERE table_id = ',\npipeline().parameters.table_id,\n';'\n)",
 											"type": "Expression"
 										}
 									}
