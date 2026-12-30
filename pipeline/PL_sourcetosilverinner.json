@@ -355,7 +355,7 @@
 									{
 										"type": "Query",
 										"text": {
-											"value": "@concat(\n'UPDATE ctrl.water_mark SET watermark_value = SYSUTCDATETIME() WHERE table_id = ',\npipeline().parameters.table_id,\n';'\n)",
+											"value": "update ctrl.water_mark\nset watermark_value=SYSUTCDATETIME()\nwhere table_id=@{pipeline().parameters.table_id};",
 											"type": "Expression"
 										}
 									}
