@@ -107,7 +107,7 @@
 									{
 										"type": "Query",
 										"text": {
-											"value": "update ctrl.audit_log\nset STATUS ='FAILED',end_time=SYSUTCDATETIME() WHERE adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id =@{item().table_id}",
+											"value": "update ctrl.audit_log\nset STATUS ='FAILED',end_time=SYSUTCDATETIME() WHERE adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id = @table_id",
 											"type": "Expression"
 										}
 									}
@@ -173,7 +173,7 @@
 									{
 										"type": "Query",
 										"text": {
-											"value": "update ctrl.audit_log\nset STATUS ='SUCCESS',end_time=SYSUTCDATETIME(),records_written=@{activity('silvertogold').output.runoutput}\nWHERE adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id =@{item().table_id}};",
+											"value": "update ctrl.audit_log\nset STATUS ='SUCCESS',end_time=SYSUTCDATETIME(),records_written=@{activity('silvertogold').output.runoutput}\nWHERE adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id =@{item().table_id};",
 											"type": "Expression"
 										}
 									}
