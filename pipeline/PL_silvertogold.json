@@ -34,8 +34,6 @@
 			{
 				"name": "ingestoldtables",
 				"type": "ForEach",
-				"state": "Inactive",
-				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "Readsourcetable",
@@ -52,39 +50,6 @@
 					},
 					"isSequential": false,
 					"activities": [
-						{
-							"name": "ingestfromsourcetosilver",
-							"type": "ExecutePipeline",
-							"dependsOn": [
-								{
-									"activity": "insertinprogressstatus",
-									"dependencyConditions": [
-										"Succeeded"
-									]
-								}
-							],
-							"policy": {
-								"secureInput": false
-							},
-							"userProperties": [],
-							"typeProperties": {
-								"pipeline": {
-									"referenceName": "PL_sourcetosilverinner",
-									"type": "PipelineReference"
-								},
-								"waitOnCompletion": true,
-								"parameters": {
-									"table_id": {
-										"value": "@item().table_id",
-										"type": "Expression"
-									},
-									"adf_run_id": {
-										"value": "@pipeline().parameters.adf_run_id",
-										"type": "Expression"
-									}
-								}
-							}
-						},
 						{
 							"name": "insertinprogressstatus",
 							"type": "Script",
@@ -106,7 +71,7 @@
 									{
 										"type": "Query",
 										"text": {
-											"value": "insert into ctrl.audit_log(adf_run_id,table_id,stage,status,start_time)\nVALUES('@{pipeline().parameters.adf_run_id}',@{item().table_id},'SOURCE_TO_SILVER','IN_PROGRESS',SYSUTCDATETIME())",
+											"value": "insert into ctrl.audit_log(adf_run_id,table_id,stage,status,start_time)\nVALUES('@{pipeline().parameters.adf_run_id}',@{item().table_id},'SILVER_TO_GOLD','IN_PROGRESS',SYSUTCDATETIME())",
 											"type": "Expression"
 										}
 									}
@@ -119,7 +84,7 @@
 							"type": "Script",
 							"dependsOn": [
 								{
-									"activity": "ingestfromsourcetosilver",
+									"activity": "silvertogold",
 									"dependencyConditions": [
 										"Failed"
 									]
@@ -143,6 +108,72 @@
 										"type": "Query",
 										"text": {
 											"value": "update ctrl.audit_log\nset STATUS ='FAILED',end_time=SYSUTCDATETIME() WHERE adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id =@{item().table_id}",
+											"type": "Expression"
+										}
+									}
+								],
+								"scriptBlockExecutionTimeout": "02:00:00"
+							}
+						},
+						{
+							"name": "silvertogold",
+							"type": "DatabricksNotebook",
+							"dependsOn": [
+								{
+									"activity": "insertinprogressstatus",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"notebookPath": {
+									"value": "/careseen-repo/gold/NB_@{item().gold_table_name}",
+									"type": "Expression"
+								}
+							},
+							"linkedServiceName": {
+								"referenceName": "careseendb",
+								"type": "LinkedServiceReference"
+							}
+						},
+						{
+							"name": "updatesuccessstatus",
+							"type": "Script",
+							"dependsOn": [
+								{
+									"activity": "silvertogold",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 2,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"linkedServiceName": {
+								"referenceName": "Ls_AzureSqlDatabase1",
+								"type": "LinkedServiceReference"
+							},
+							"typeProperties": {
+								"scripts": [
+									{
+										"type": "Query",
+										"text": {
+											"value": "update ctrl.audit_log\nset STATUS ='SUCCESS',end_time=SYSUTCDATETIME(),records_written=@{activity('silvertogold').output.runoutput}\nWHERE adf_run_id = '@{pipeline().parameters.adf_run_id}' and table_id =@{item().table_id}};",
 											"type": "Expression"
 										}
 									}
