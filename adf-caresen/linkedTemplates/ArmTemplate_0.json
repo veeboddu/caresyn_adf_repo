@@ -1199,6 +1199,23 @@
 										],
 										"scriptBlockExecutionTimeout": "02:00:00"
 									}
+								},
+								{
+									"name": "update pipeline is failed",
+									"type": "Fail",
+									"dependsOn": [
+										{
+											"activity": "ingestfromsourcetosilver",
+											"dependencyConditions": [
+												"Failed"
+											]
+										}
+									],
+									"userProperties": [],
+									"typeProperties": {
+										"message": "innerpipelinefsiled",
+										"errorCode": "500"
+									}
 								}
 							]
 						}
